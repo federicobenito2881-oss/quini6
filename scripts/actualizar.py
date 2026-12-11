@@ -5,24 +5,43 @@ from bs4 import BeautifulSoup
 
 URL = "https://www.quini-6-resultados.com.ar/"
 
+headers = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    )
+}
+
 try:
 
-    response = requests.get(URL, timeout=30)
+    response = requests.get(
+        URL,
+        headers=headers,
+        timeout=30
+    )
 
-    if response.status_code != 200:
-        raise Exception(
-            f"Error HTTP {response.status_code}"
-        )
+    print("HTTP:", response.status_code)
+
+    response.raise_for_status()
 
     soup = BeautifulSoup(
         response.text,
         "html.parser"
     )
 
-    texto = soup.get_text(" ")
+    texto = soup.get_text(" ", strip=True)
+
+    with open(
+        "datos/debug.txt",
+        "w",
+        encoding="utf-8"
+    ) as f:
+
+        f.write(texto[:5000])
 
     patron = (
-        r"TRADICIONAL\s+"
+        r"TRADICIONAL.*?"
         r"(\d{2})\s*-\s*"
         r"(\d{2})\s*-\s*"
         r"(\d{2})\s*-\s*"
@@ -33,7 +52,8 @@ try:
 
     resultado = re.search(
         patron,
-        texto
+        texto,
+        re.DOTALL
     )
 
     if resultado:
@@ -65,14 +85,12 @@ try:
             )
 
         print("Resultados actualizados")
+        print(numeros)
 
     else:
-        print(
-            "No se encontraron números"
-        )
+
+        print("No se encontraron números")
 
 except Exception as e:
 
-    print(
-        f"Error: {e}"
-    )
+    print("Error:", e)
