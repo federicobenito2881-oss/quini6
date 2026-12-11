@@ -1,135 +1,136 @@
 {
-    "sorteos_analizados": 10,
+    "fecha_procesamiento": "11/12/2026 16:38",
+    "cantidad_sorteos": 20,
     "top_frecuentes": [
         {
-            "numero": 21,
-            "apariciones": 10
+            "numero": 45,
+            "apariciones": 18
         },
         {
-            "numero": 7,
-            "apariciones": 9
+            "numero": 21,
+            "apariciones": 16
         },
         {
             "numero": 37,
-            "apariciones": 9
+            "apariciones": 16
+        },
+        {
+            "numero": 43,
+            "apariciones": 15
+        },
+        {
+            "numero": 7,
+            "apariciones": 14
+        },
+        {
+            "numero": 14,
+            "apariciones": 14
         },
         {
             "numero": 38,
-            "apariciones": 9
+            "apariciones": 14
         },
         {
-            "numero": 20,
-            "apariciones": 8
+            "numero": 5,
+            "apariciones": 13
         },
         {
-            "numero": 28,
-            "apariciones": 8
+            "numero": 8,
+            "apariciones": 13
         },
         {
-            "numero": 33,
-            "apariciones": 8
-        },
-        {
-            "numero": 36,
-            "apariciones": 8
-        },
-        {
-            "numero": 40,
-            "apariciones": 8
-        },
-        {
-            "numero": 45,
-            "apariciones": 8
+            "numero": 25,
+            "apariciones": 13
         }
     ],
     "top_frios": [
         {
-            "numero": 15,
-            "apariciones": 3
-        },
-        {
-            "numero": 35,
-            "apariciones": 3
-        },
-        {
-            "numero": 44,
-            "apariciones": 3
-        },
-        {
-            "numero": 4,
-            "apariciones": 2
-        },
-        {
-            "numero": 11,
-            "apariciones": 2
-        },
-        {
-            "numero": 12,
-            "apariciones": 2
-        },
-        {
-            "numero": 13,
-            "apariciones": 2
+            "numero": 18,
+            "apariciones": 8
         },
         {
             "numero": 29,
-            "apariciones": 2
+            "apariciones": 8
         },
         {
-            "numero": 30,
-            "apariciones": 2
+            "numero": 34,
+            "apariciones": 8
         },
         {
             "numero": 23,
-            "apariciones": 1
+            "apariciones": 7
+        },
+        {
+            "numero": 11,
+            "apariciones": 6
+        },
+        {
+            "numero": 15,
+            "apariciones": 6
+        },
+        {
+            "numero": 31,
+            "apariciones": 6
+        },
+        {
+            "numero": 35,
+            "apariciones": 6
+        },
+        {
+            "numero": 12,
+            "apariciones": 5
+        },
+        {
+            "numero": 30,
+            "apariciones": 5
         }
     ],
     "frecuencia": {
-        "0": 5,
-        "1": 5,
-        "2": 4,
-        "3": 7,
-        "4": 2,
-        "5": 4,
-        "6": 4,
-        "7": 9,
-        "8": 6,
-        "9": 6,
-        "10": 6,
-        "11": 2,
-        "12": 2,
-        "13": 2,
-        "14": 5,
-        "15": 3,
-        "16": 5,
-        "17": 7,
-        "18": 5,
-        "19": 4,
-        "20": 8,
-        "21": 10,
-        "22": 5,
-        "23": 1,
-        "24": 4,
-        "25": 7,
-        "26": 4,
-        "27": 6,
-        "28": 8,
-        "29": 2,
-        "30": 2,
-        "31": 5,
-        "32": 4,
-        "33": 8,
-        "34": 5,
-        "35": 3,
-        "36": 8,
-        "37": 9,
-        "38": 9,
-        "39": 6,
-        "40": 8,
-        "41": 4,
-        "42": 4,
-        "43": 6,
-        "44": 3,
-        "45": 8
+        "0": 11,
+        "1": 12,
+        "2": 12,
+        "3": 11,
+        "4": 9,
+        "5": 13,
+        "6": 9,
+        "7": 14,
+        "8": 13,
+        "9": 12,
+        "10": 12,
+        "11": 6,
+        "12": 5,
+        "13": 8,
+        "14": 14,
+        "15": 6,
+        "16": 8,
+        "17": 8,
+        "18": 8,
+        "19": 10,
+        "20": 12,
+        "21": 16,
+        "22": 9,
+        "23": 7,
+        "24": 10,
+        "25": 13,
+        "26": 10,
+        "27": 11,
+        "28": 10,
+        "29": 8,
+        "30": 5,
+        "31": 6,
+        "32": 9,
+        "33": 10,
+        "34": 8,
+        "35": 6,
+        "36": 12,
+        "37": 16,
+        "38": 14,
+        "39": 13,
+        "40": 13,
+        "41": 9,
+        "42": 10,
+        "43": 15,
+        "44": 9,
+        "45": 18
     }
 }
