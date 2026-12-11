@@ -1,0 +1,45 @@
+{
+  "fecha_generacion": "AUTO",
+  "cantidad_sorteos": 10,
+
+  "conservadora": {
+    "descripcion": "Basada en los números más frecuentes",
+    "numeros": [21, 7, 37, 38, 20, 45]
+  },
+
+  "equilibrada": {
+    "descripcion": "Combinación de números calientes y fríos",
+    "numeros": [21, 37, 38, 23, 29, 13]
+  },
+
+  "arriesgada": {
+    "descripcion": "Basada en números menos frecuentes",
+    "numeros": [23, 29, 30, 11, 12, 13]
+  },
+
+  "top_calientes": [
+    21,
+    7,
+    37,
+    38,
+    20,
+    28,
+    33,
+    36,
+    40,
+    45
+  ],
+
+  "top_frios": [
+    23,
+    29,
+    30,
+    13,
+    12,
+    11,
+    4,
+    44,
+    35,
+    15
+  ]
+}
