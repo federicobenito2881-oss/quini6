@@ -1,20 +1,72 @@
 {
-  "fecha_generacion": "11/12/2026 16:38",
-  "cantidad_sorteos": 20,
-
-  "conservadora": {
-    "numeros": [45, 21, 37, 43, 7, 14]
-  },
-
-  "equilibrada": {
-    "numeros": [45, 21, 37, 30, 12, 11]
-  },
-
-  "arriesgada": {
-    "numeros": [30, 12, 11, 15, 31, 35]
-  },
-
-  "tendencia": {
-    "numeros": [45, 21, 37, 43, 7, 14]
-  }
+    "fecha_generacion": "11/12/2026 17:24",
+    "cantidad_sorteos": 20,
+    "conservadora": {
+        "descripcion": "Basada en los numeros mas frecuentes",
+        "numeros": [
+            45,
+            21,
+            37,
+            43,
+            7,
+            14
+        ]
+    },
+    "equilibrada": {
+        "descripcion": "3 numeros calientes y 3 frios",
+        "numeros": [
+            45,
+            21,
+            37,
+            18,
+            29,
+            34
+        ]
+    },
+    "arriesgada": {
+        "descripcion": "Basada en numeros menos frecuentes",
+        "numeros": [
+            18,
+            29,
+            34,
+            23,
+            11,
+            15
+        ]
+    },
+    "tendencia": {
+        "descripcion": "Mejor combinacion estadistica actual",
+        "numeros": [
+            45,
+            21,
+            37,
+            43,
+            7,
+            14
+        ]
+    },
+    "top_calientes": [
+        45,
+        21,
+        37,
+        43,
+        7,
+        14,
+        38,
+        5,
+        8,
+        25
+    ],
+    "top_frios": [
+        18,
+        29,
+        34,
+        23,
+        11,
+        15,
+        31,
+        35,
+        12,
+        30
+    ]
 }
