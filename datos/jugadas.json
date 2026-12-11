@@ -3,48 +3,18 @@
   "cantidad_sorteos": 20,
 
   "conservadora": {
-    "descripcion": "Basada en los números más frecuentes",
-    "numeros": [45, 21, 37, 43, 7, 38]
+    "numeros": [45, 21, 37, 43, 7, 14]
   },
 
   "equilibrada": {
-    "descripcion": "Mezcla de números calientes y fríos",
-    "numeros": [45, 21, 37, 23, 12, 30]
+    "numeros": [45, 21, 37, 30, 12, 11]
   },
 
   "arriesgada": {
-    "descripcion": "Basada en números de baja frecuencia",
-    "numeros": [12, 30, 11, 15, 31, 35]
+    "numeros": [30, 12, 11, 15, 31, 35]
   },
 
   "tendencia": {
-    "descripcion": "Combinación estadísticamente balanceada",
-    "numeros": [45, 21, 37, 14, 25, 39]
-  },
-
-  "top_calientes": [
-    45,
-    21,
-    37,
-    43,
-    7,
-    14,
-    38,
-    5,
-    8,
-    25
-  ],
-
-  "top_frios": [
-    30,
-    12,
-    11,
-    15,
-    31,
-    35,
-    23,
-    18,
-    29,
-    34
-  ]
+    "numeros": [45, 21, 37, 43, 7, 14]
+  }
 }
