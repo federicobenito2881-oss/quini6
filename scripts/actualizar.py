@@ -10,20 +10,20 @@ headers = {
     )
 }
 
-try:
+response = requests.get(
+    URL,
+    headers=headers,
+    timeout=30
+)
 
-    session = requests.Session()
+print("HTTP:", response.status_code)
 
-    response = session.get(
-        URL,
-        headers=headers,
-        timeout=30,
-        allow_redirects=True
-    )
+with open(
+    "datos/debug.html",
+    "w",
+    encoding="utf-8"
+) as f:
 
-    print("HTTP:", response.status_code)
-    print("URL FINAL:", response.url)
+    f.write(response.text)
 
-except Exception as e:
-
-    print("ERROR:", e)
+print("Archivo debug.html generado")
