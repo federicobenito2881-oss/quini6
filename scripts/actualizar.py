@@ -20,60 +20,24 @@ response = requests.get(
 
 html = response.text
 
-fecha = re.search(
-    r"Sorteo del dia\s+(\d{2}/\d{2}/\d{4}).*?Nro\. Sorteo:\s*(\d+)",
-    html,
-    re.DOTALL
-)
-
-tradicional = re.search(
-    r"TRADICIONAL</span></td></tr><tr><td class=\"nro\">([^<]+)</td>",
+enlaces = re.findall(
+    r"https://www\.quini-6-resultados\.com\.ar/quini6/sorteo-\d+-del-dia-[^']+\.htm",
     html
 )
 
-segunda = re.search(
-    r"LA SEGUNDA</span></td></tr><tr><td class=\"nro\">([^<]+)</td>",
-    html
-)
-
-revancha = re.search(
-    r"REVANCHA</span></td></tr><tr><td class=\"nro\">([^<]+)</td>",
-    html
-)
-
-siempre_sale = re.search(
-    r"SIEMPRE SALE</span></td></tr><tr><td class=\"nro\">([^<]+)</td>",
-    html
-)
-
-def convertir(cadena):
-
-    return [
-        int(x.strip())
-        for x in cadena.split("-")
-    ]
-
-resultado = {
-    "fecha": fecha.group(1),
-    "sorteo": int(fecha.group(2)),
-    "tradicional": convertir(tradicional.group(1)),
-    "segunda": convertir(segunda.group(1)),
-    "revancha": convertir(revancha.group(1)),
-    "siempre_sale": convertir(siempre_sale.group(1))
-}
+enlaces = list(dict.fromkeys(enlaces))
 
 with open(
-    "datos/resultados.json",
+    "datos/enlaces.json",
     "w",
     encoding="utf-8"
 ) as archivo:
 
     json.dump(
-        resultado,
+        enlaces,
         archivo,
         indent=4,
         ensure_ascii=False
     )
 
-print("Resultados actualizados")
-print(resultado)
+print(f"Encontrados {len(enlaces)} sorteos")
