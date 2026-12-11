@@ -1,7 +1,8 @@
 import json
 import re
+from datetime import datetime
+
 import requests
-from datetime import datetime, timedelta
 
 HEADERS = {
     "User-Agent": (
@@ -41,37 +42,9 @@ enlaces = list(dict.fromkeys(enlaces))
 
 print(f"Sorteos encontrados: {len(enlaces)}")
 
-fecha_limite = datetime.today() - timedelta(days=183)
-
-enlaces_filtrados = []
-
-for enlace in enlaces:
-
-    m = re.search(
-        r"del-dia-(\d{2})-(\d{2})-(\d{4})",
-        enlace
-    )
-
-    if not m:
-        continue
-
-    fecha_sorteo = datetime(
-        int(m.group(3)),
-        int(m.group(2)),
-        int(m.group(1))
-    )
-
-    if fecha_sorteo >= fecha_limite:
-        enlaces_filtrados.append(enlace)
-
-print(
-    f"Sorteos últimos 6 meses: "
-    f"{len(enlaces_filtrados)}"
-)
-
 historico = []
 
-for enlace in enlaces_filtrados:
+for enlace in enlaces:
 
     try:
 
@@ -81,66 +54,44 @@ for enlace in enlaces_filtrados:
             timeout=30
         ).text
 
-        fecha = re.search(
+        info = re.search(
             r"Sorteo Nro\.\s*(\d+).*?(\d{1,2}-\d{1,2}-\d{4})",
             pagina,
             re.IGNORECASE | re.DOTALL
         )
+
+        if not info:
+            continue
 
         numeros = re.findall(
             r'<p class="numeros">\s*([^<]+)\s*</p>',
             pagina
         )
 
-        if len(numeros) >= 4:
+        if len(numeros) < 4:
+            continue
 
-            registro = {
+        registro = {
+            "sorteo": int(info.group(1)),
+            "fecha": info.group(2),
+            "tradicional": numeros_a_lista(numeros[0]),
+            "segunda": numeros_a_lista(numeros[1]),
+            "revancha": numeros_a_lista(numeros[2]),
+            "siempre_sale": numeros_a_lista(numeros[3])
+        }
 
-                "sorteo": int(
-                    fecha.group(1)
-                ),
+        historico.append(registro)
 
-                "fecha": fecha.group(2),
-
-                "tradicional":
-                    numeros_a_lista(
-                        numeros[0]
-                    ),
-
-                "segunda":
-                    numeros_a_lista(
-                        numeros[1]
-                    ),
-
-                "revancha":
-                    numeros_a_lista(
-                        numeros[2]
-                    ),
-
-                "siempre_sale":
-                    numeros_a_lista(
-                        numeros[3]
-                    )
-            }
-
-            historico.append(registro)
-
-            print(
-                f"OK Sorteo "
-                f"{registro['sorteo']}"
-            )
+        print(f"OK Sorteo {registro['sorteo']}")
 
     except Exception as e:
 
-        print(
-            f"ERROR {enlace}"
-        )
-
+        print(f"ERROR {enlace}")
         print(e)
 
-# ======================================
+# ==========================
 # HISTORICO
-# ======================================
+# ==========================
 
 with open(
     "datos/historico.json",
@@ -156,18 +107,14 @@ with open(
     )
 
 print(
-    f"Historico generado: "
-    f"{len(historico)} sorteos"
+    f"Historico generado: {len(historico)} sorteos"
 )
 
-# ======================================
+# ==========================
 # ESTADISTICAS
-# ======================================
+# ==========================
 
-frecuencia = {}
-
-for i in range(46):
-    frecuencia[i] = 0
+frecuencia = {i: 0 for i in range(46)}
 
 for sorteo in historico:
 
@@ -179,7 +126,6 @@ for sorteo in historico:
     ]:
 
         for numero in sorteo[categoria]:
-
             frecuencia[numero] += 1
 
 ranking = sorted(
@@ -200,18 +146,18 @@ estadisticas = {
 
     "top_frecuentes": [
         {
-            "numero": n,
-            "apariciones": c
+            "numero": numero,
+            "apariciones": apariciones
         }
-        for n, c in ranking[:10]
+        for numero, apariciones in ranking[:10]
     ],
 
     "top_frios": [
         {
-            "numero": n,
-            "apariciones": c
+            "numero": numero,
+            "apariciones": apariciones
         }
-        for n, c in ranking[-10:]
+        for numero, apariciones in ranking[-10:]
     ],
 
     "frecuencia": frecuencia
@@ -231,3 +177,85 @@ with open(
     )
 
 print("Estadisticas generadas")
+
+# ==========================
+# JUGADAS
+# ==========================
+
+top_calientes = [
+    item["numero"]
+    for item in estadisticas["top_frecuentes"]
+]
+
+top_frios = [
+    item["numero"]
+    for item in estadisticas["top_frios"]
+]
+
+jugadas = {
+
+    "fecha_generacion":
+        estadisticas["fecha_procesamiento"],
+
+    "cantidad_sorteos":
+        estadisticas["cantidad_sorteos"],
+
+    "conservadora": {
+        "descripcion":
+            "Basada en los numeros mas frecuentes",
+
+        "numeros":
+            top_calientes[:6]
+    },
+
+    "equilibrada": {
+        "descripcion":
+            "3 numeros calientes y 3 frios",
+
+        "numeros": [
+            top_calientes[0],
+            top_calientes[1],
+            top_calientes[2],
+            top_frios[0],
+            top_frios[1],
+            top_frios[2]
+        ]
+    },
+
+    "arriesgada": {
+        "descripcion":
+            "Basada en numeros menos frecuentes",
+
+        "numeros":
+            top_frios[:6]
+    },
+
+    "tendencia": {
+        "descripcion":
+            "Mejor combinacion estadistica actual",
+
+        "numeros":
+            top_calientes[:6]
+    },
+
+    "top_calientes":
+        top_calientes,
+
+    "top_frios":
+        top_frios
+}
+
+with open(
+    "datos/jugadas.json",
+    "w",
+    encoding="utf-8"
+) as archivo:
+
+    json.dump(
+        jugadas,
+        archivo,
+        indent=4,
+        ensure_ascii=False
+    )
+
+print("Jugadas generadas")
