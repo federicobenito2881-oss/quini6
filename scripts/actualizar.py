@@ -15,11 +15,17 @@ headers = {
 
 try:
 
-    response = requests.get(
-        URL,
-        headers=headers,
-        timeout=30
-    )
+   session = requests.Session()
+
+response = session.get(
+    URL,
+    headers=headers,
+    timeout=30,
+    allow_redirects=True
+)
+
+print("HTTP:", response.status_code)
+print("URL FINAL:", response.url)
 
     print("HTTP:", response.status_code)
 
