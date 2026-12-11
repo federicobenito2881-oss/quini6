@@ -1,0 +1,49 @@
+name: Actualizar Resultados Quini
+
+on:
+
+  workflow_dispatch:
+
+  schedule:
+    - cron: '0 6 * * *'
+
+jobs:
+
+  actualizar:
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: |
+          pip install requests
+          pip install beautifulsoup4
+
+      - name: Ejecutar actualización
+        run: |
+          python scripts/actualizar.py
+
+      - name: Commit y Push
+        run: |
+
+          git config user.name "github-actions"
+
+          git config user.email "github-actions@github.com"
+
+          git add .
+
+          git diff --staged --quiet || git commit -m "Actualización automática de resultados"
+
+          git push
