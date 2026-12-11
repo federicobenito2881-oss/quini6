@@ -3,26 +3,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Analizador Quini 6</title>
+<title>Quini 6 IA - Estadísticas Automáticas</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
+
+*{
+    box-sizing:border-box;
+}
+
 body{
     margin:0;
-    font-family:Segoe UI,sans-serif;
+    font-family:'Segoe UI',sans-serif;
     background:#f5f7fa;
+    color:#1e293b;
 }
 
 header{
     background:#0f172a;
     color:white;
-    padding:20px;
     text-align:center;
+    padding:25px;
+}
+
+header h1{
+    margin:0;
 }
 
 .container{
     padding:15px;
+    max-width:1200px;
+    margin:auto;
 }
 
 .card{
@@ -30,31 +42,11 @@ header{
     border-radius:15px;
     padding:15px;
     margin-bottom:15px;
-    box-shadow:0 2px 8px rgba(0,0,0,0.1);
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
 }
 
-textarea{
-    width:100%;
-    height:150px;
-    padding:10px;
-    border-radius:10px;
-    border:1px solid #ccc;
-}
-
-button{
-    width:100%;
-    padding:12px;
-    background:#2563eb;
-    border:none;
-    border-radius:10px;
-    color:white;
-    font-size:16px;
-    cursor:pointer;
-    margin-top:10px;
-}
-
-button:hover{
-    background:#1d4ed8;
+.card h3{
+    margin-top:0;
 }
 
 .numeros{
@@ -71,54 +63,75 @@ button:hover{
     background:#2563eb;
     color:white;
     display:flex;
-    align-items:center;
     justify-content:center;
+    align-items:center;
     font-weight:bold;
 }
 
 .jugada{
     background:#eff6ff;
-    padding:10px;
+    border-left:5px solid #2563eb;
+    padding:12px;
     border-radius:10px;
-    margin-top:8px;
+    margin-top:10px;
     font-weight:bold;
 }
+
+.sorteo-box{
+    line-height:1.8;
+}
+
+.estado{
+    font-size:15px;
+    line-height:1.8;
+}
+
+.footer{
+    text-align:center;
+    color:#64748b;
+    padding:20px;
+}
+
+@media(max-width:768px){
+
+    .numero{
+        width:38px;
+        height:38px;
+    }
+
+}
+
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>🎲 Analizador Quini 6</h1>
-<p>Frecuencias y sugerencias estadísticas</p>
+<h1>🎲 Quini 6 IA</h1>
+<p>Análisis automático de sorteos reales</p>
 </header>
 
 <div class="container">
 
 <div class="card">
+<h3>📡 Estado del Sistema</h3>
 
-<h3>Resultados históricos</h3>
+<div class="estado">
+<div id="actualizacion">Cargando...</div>
+<div id="cantidadSorteos"></div>
+</div>
 
-<p>Pegá un sorteo por línea.</p>
+</div>
 
-<small>
-Ejemplo:<br>
-01 05 12 23 31 42<br>
-04 08 15 20 33 40
-</small>
+<div class="card">
 
-<textarea id="datos">
-01 05 12 23 31 42
-04 08 15 20 33 40
-05 12 21 25 37 42
-03 12 19 24 31 42
-05 08 21 29 37 40
-02 12 15 23 37 42
-05 10 21 31 37 42
-</textarea>
+<h3>🎰 Último Sorteo Analizado</h3>
 
-<button onclick="analizar()">
-Analizar Datos
-</button>
+<div id="ultimoSorteo" class="sorteo-box">
+
+Cargando...
+
+</div>
 
 </div>
 
@@ -144,15 +157,11 @@ Analizar Datos
 
 <div id="jugadas"></div>
 
-<button onclick="generarJugadas()">
-Generar Nuevas Jugadas
-</button>
-
 </div>
 
 <div class="card">
 
-<h3>📈 Frecuencia</h3>
+<h3>📈 Frecuencia de Números</h3>
 
 <canvas id="grafico"></canvas>
 
@@ -160,165 +169,224 @@ Generar Nuevas Jugadas
 
 </div>
 
+<div class="footer">
+
+Quini 6 IA · Actualización automática mediante GitHub Actions
+
+</div>
+
 <script>
 
-let frecuencia={};
 let chart;
 
-function analizar(){
+async function cargarDatos(){
 
-frecuencia={};
+    try{
 
-for(let i=0;i<=45;i++){
-frecuencia[i]=0;
-}
+        const estadisticas =
+            await fetch(
+                "datos/estadisticas.json?t=" +
+                new Date().getTime()
+            ).then(r=>r.json());
 
-let lineas=document
-.getElementById('datos')
-.value
-.trim()
-.split('\n');
+        const historico =
+            await fetch(
+                "datos/historico.json?t=" +
+                new Date().getTime()
+            ).then(r=>r.json());
 
-lineas.forEach(linea=>{
+        const jugadas =
+            await fetch(
+                "datos/jugadas.json?t=" +
+                new Date().getTime()
+            ).then(r=>r.json());
 
-let nums=linea.match(/\d+/g);
+        document.getElementById(
+            "actualizacion"
+        ).innerHTML =
+            "✅ Última actualización: " +
+            estadisticas.fecha_procesamiento;
 
-if(nums){
+        document.getElementById(
+            "cantidadSorteos"
+        ).innerHTML =
+            "📊 Sorteos analizados: " +
+            estadisticas.cantidad_sorteos;
 
-nums.forEach(n=>{
+        mostrarCalientes(
+            estadisticas.top_frecuentes
+        );
 
-n=parseInt(n);
+        mostrarFrios(
+            estadisticas.top_frios
+        );
 
-if(n>=0 && n<=45){
-frecuencia[n]++;
-}
+        mostrarJugadas(
+            jugadas
+        );
 
-});
+        if(historico.length>0){
 
-}
+            mostrarUltimoSorteo(
+                historico[0]
+            );
+        }
 
-});
+        generarGrafico(
+            estadisticas.frecuencia
+        );
 
-mostrarDatos();
-generarGrafico();
-generarJugadas();
+    }catch(error){
 
-}
+        console.error(error);
 
-function mostrarDatos(){
-
-let ordenados=Object.entries(frecuencia)
-.filter(x=>x[0]>0)
-.sort((a,b)=>b[1]-a[1]);
-
-let calientes=ordenados.slice(0,10);
-
-let frios=ordenados
-.filter(x=>x[1]>0)
-.reverse()
-.slice(0,10);
-
-document.getElementById('calientes').innerHTML=
-crearBolas(calientes);
-
-document.getElementById('frios').innerHTML=
-crearBolas(frios);
-
+        document.getElementById(
+            "actualizacion"
+        ).innerHTML =
+            "❌ Error al cargar archivos JSON";
+    }
 }
 
 function crearBolas(lista){
 
-let html='<div class="numeros">';
+    let html =
+        '<div class="numeros">';
 
-lista.forEach(item=>{
-html+=`
-<div class="numero">
-${item[0]}
-</div>`;
-});
+    lista.forEach(item=>{
 
-html+="</div>";
+        let numero =
+            item.numero ?? item;
 
-return html;
+        html += `
+        <div class="numero">
+            ${numero}
+        </div>
+        `;
+    });
+
+    html += '</div>';
+
+    return html;
 }
 
-function generarJugadas(){
+function mostrarCalientes(datos){
 
-let ordenados=Object.entries(frecuencia)
-.filter(x=>x[0]>0)
-.sort((a,b)=>b[1]-a[1]);
-
-let calientes=ordenados.slice(0,15);
-
-let html="";
-
-for(let j=1;j<=5;j++){
-
-let jugada=[];
-
-while(jugada.length<6){
-
-let n=parseInt(
-calientes[
-Math.floor(
-Math.random()*calientes.length
-)
-][0]
-);
-
-if(!jugada.includes(n))
-jugada.push(n);
-
+    document.getElementById(
+        "calientes"
+    ).innerHTML =
+        crearBolas(datos);
 }
 
-jugada.sort((a,b)=>a-b);
+function mostrarFrios(datos){
 
-html+=`
+    document.getElementById(
+        "frios"
+    ).innerHTML =
+        crearBolas(datos);
+}
+
+function mostrarJugadas(j){
+
+    document.getElementById(
+        "jugadas"
+    ).innerHTML =
+
+`
 <div class="jugada">
-Jugada ${j}: ${jugada.join(" - ")}
+🔥 Conservadora<br>
+${j.conservadora.numeros.join(" - ")}
+</div>
+
+<div class="jugada">
+⚖️ Equilibrada<br>
+${j.equilibrada.numeros.join(" - ")}
+</div>
+
+<div class="jugada">
+🎲 Arriesgada<br>
+${j.arriesgada.numeros.join(" - ")}
+</div>
+
+<div class="jugada">
+📈 Tendencia<br>
+${j.tendencia.numeros.join(" - ")}
 </div>
 `;
 
 }
 
-document.getElementById('jugadas').innerHTML=html;
+function mostrarUltimoSorteo(s){
+
+    document.getElementById(
+        "ultimoSorteo"
+    ).innerHTML =
+
+`
+<b>Sorteo Nº ${s.sorteo}</b><br>
+📅 Fecha: ${s.fecha}
+<br><br>
+
+<b>Tradicional</b><br>
+${s.tradicional.join(" - ")}
+<br><br>
+
+<b>Segunda</b><br>
+${s.segunda.join(" - ")}
+<br><br>
+
+<b>Revancha</b><br>
+${s.revancha.join(" - ")}
+<br><br>
+
+<b>Siempre Sale</b><br>
+${s.siempre_sale.join(" - ")}
+`;
 
 }
 
-function generarGrafico(){
+function generarGrafico(frecuencia){
 
-let numeros=[];
-let apariciones=[];
+    let numeros = [];
+    let apariciones = [];
 
-for(let i=0;i<=45;i++){
+    for(let i=0;i<=45;i++){
 
-numeros.push(i);
-apariciones.push(frecuencia[i]);
+        numeros.push(i);
 
+        apariciones.push(
+            frecuencia[i] || 0
+        );
+    }
+
+    if(chart){
+        chart.destroy();
+    }
+
+    chart = new Chart(
+
+        document.getElementById(
+            "grafico"
+        ),
+
+        {
+            type:"bar",
+            data:{
+                labels:numeros,
+                datasets:[{
+                    label:"Cantidad de Apariciones",
+                    data:apariciones,
+                    backgroundColor:"#2563eb"
+                }]
+            },
+            options:{
+                responsive:true,
+                maintainAspectRatio:true
+            }
+        }
+    );
 }
 
-if(chart){
-chart.destroy();
-}
-
-chart=new Chart(
-document.getElementById('grafico'),
-{
-type:'bar',
-data:{
-labels:numeros,
-datasets:[{
-label:'Apariciones',
-data:apariciones,
-backgroundColor:'#2563eb'
-}]
-}
-}
-);
-
-}
-
-analizar();
+cargarDatos();
 
 </script>
 
