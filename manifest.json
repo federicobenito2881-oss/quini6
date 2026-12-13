@@ -10,10 +10,14 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/quini6/icono.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "https://cdn.jsdelivr.net/npm/twemoji@14.0.2/assets/72x72/1f3b2.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/npm/twemoji@14.0.2/assets/512x512/1f3b2.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
