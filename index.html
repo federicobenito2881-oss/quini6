@@ -26,11 +26,42 @@ header{
     background:#0f172a;
     color:white;
     text-align:center;
-    padding:25px;
+    padding:25px 15px;
 }
 
 header h1{
     margin:0;
+}
+
+.sub-propiedad{
+    margin-top:8px;
+    font-size:13px;
+    color:#94a3b8;
+}
+
+.barra-usuario{
+    margin-top:10px;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background:rgba(255,255,255,0.08);
+    padding:6px 12px;
+    border-radius:999px;
+    font-size:13px;
+}
+
+.btn-salir{
+    background:transparent;
+    border:1px solid #64748b;
+    color:#e2e8f0;
+    border-radius:999px;
+    padding:3px 10px;
+    font-size:12px;
+    cursor:pointer;
+}
+
+.btn-salir:hover{
+    background:#1e293b;
 }
 
 .container{
@@ -135,6 +166,86 @@ header h1{
     text-align:center;
     color:#64748b;
     padding:20px;
+    font-size:14px;
+    line-height:1.6;
+}
+
+/* Pantalla de acceso */
+.pantalla-bloqueo{
+    min-height:100vh;
+    background:#0f172a;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.caja-acceso{
+    background:#1e293b;
+    width:100%;
+    max-width:400px;
+    padding:28px 22px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+    text-align:center;
+}
+
+.caja-acceso h2{
+    margin:0 0 8px 0;
+}
+
+.caja-acceso p{
+    color:#cbd5e1;
+    font-size:14px;
+    margin:0 0 18px 0;
+    line-height:1.5;
+}
+
+.caja-acceso input{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1px solid #475569;
+    background:#0f172a;
+    color:white;
+    font-size:16px;
+    text-align:center;
+    letter-spacing:1px;
+    margin-bottom:12px;
+}
+
+.caja-acceso button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.caja-acceso button:hover{
+    background:#1d4ed8;
+}
+
+.error-acceso{
+    color:#fca5a5;
+    font-size:13px;
+    margin-top:10px;
+    min-height:18px;
+}
+
+.pie-propiedad{
+    margin-top:16px;
+    font-size:12px;
+    color:#94a3b8;
+}
+
+.oculto{
+    display:none !important;
 }
 
 @media(max-width:768px){
@@ -151,9 +262,39 @@ header h1{
 
 <body>
 
+<div id="pantallaBloqueo" class="pantalla-bloqueo">
+    <div class="caja-acceso">
+        <h2>🔒 Quini 6 IA</h2>
+        <p id="mensajeBloqueo">Verificando autorización...</p>
+        <form id="formAcceso" class="oculto">
+            <input
+                type="password"
+                id="inputCodigo"
+                placeholder="Ingresá tu código de acceso"
+                autocomplete="off"
+                required
+            >
+            <button type="submit">Desbloquear aplicación</button>
+        </form>
+        <div id="errorAcceso" class="error-acceso"></div>
+        <div id="firmaPropiedadBloqueo" class="pie-propiedad">
+            Propiedad de Federico Benito · Uso exclusivo autorizado
+        </div>
+    </div>
+</div>
+
+<div id="appPrincipal" class="oculto">
+
 <header>
 <h1>🎲 Quini 6 IA</h1>
 <p>Análisis automático de sorteos reales</p>
+<div id="subPropiedad" class="sub-propiedad">
+    Propiedad de Federico Benito · Uso privado autorizado
+</div>
+<div id="barraUsuario" class="barra-usuario oculto">
+    <span id="nombreUsuarioActivo"></span>
+    <button type="button" id="btnCerrarAcceso" class="btn-salir">Cambiar código</button>
+</div>
 </header>
 
 <div class="container">
@@ -237,15 +378,117 @@ Cargando...
 </div>
 
 <div class="footer">
-
-Quini 6 IA · Actualización automática mediante GitHub Actions
+Quini 6 IA · Actualización automática mediante GitHub Actions<br>
+<span id="footerPropiedad">© 2026 Federico Benito · Todos los derechos reservados</span>
+</div>
 
 </div>
 
 <script>
 
+const STORAGE_KEY = "quini6_ia_codigo_autorizado";
 let chart;
 let datosJugadasCache = null;
+let listaCodigosActivos = [];
+let propietarioApp = "Federico Benito";
+
+function normalizarCodigo(texto){
+    return String(texto || "").trim().toUpperCase();
+}
+
+function buscarAutorizacion(codigoIngresado){
+    const limpio = normalizarCodigo(codigoIngresado);
+    if(!limpio) return null;
+    return listaCodigosActivos.find(
+        item => normalizarCodigo(item.codigo) === limpio
+    ) || null;
+}
+
+function desbloquearApp(registro){
+    document.getElementById("pantallaBloqueo").classList.add("oculto");
+    document.getElementById("appPrincipal").classList.remove("oculto");
+
+    if(registro && registro.usuario){
+        document.getElementById("nombreUsuarioActivo").textContent =
+            "👤 " + registro.usuario;
+        document.getElementById("barraUsuario").classList.remove("oculto");
+    }
+
+    cargarDatos();
+}
+
+function mostrarFormularioAcceso(mensaje){
+    document.getElementById("appPrincipal").classList.add("oculto");
+    document.getElementById("pantallaBloqueo").classList.remove("oculto");
+    document.getElementById("mensajeBloqueo").textContent =
+        mensaje || "Aplicación privada. Ingresá el código habilitado por el propietario.";
+    document.getElementById("formAcceso").classList.remove("oculto");
+}
+
+async function iniciarControlAcceso(){
+    try{
+        const respuesta = await fetch(
+            "datos/autorizados.json?t=" + new Date().getTime()
+        );
+        if(!respuesta.ok){
+            throw new Error("No se pudo leer autorizados.json");
+        }
+
+        const config = await respuesta.json();
+        listaCodigosActivos = Array.isArray(config.codigos_activos)
+            ? config.codigos_activos
+            : [];
+
+        if(config.propietario){
+            propietarioApp = config.propietario;
+            document.getElementById("firmaPropiedadBloqueo").textContent =
+                "Propiedad de " + propietarioApp + " · Uso exclusivo autorizado";
+            document.getElementById("subPropiedad").textContent =
+                "Propiedad de " + propietarioApp + " · Uso privado autorizado";
+            document.getElementById("footerPropiedad").textContent =
+                "© 2026 " + propietarioApp + " · Todos los derechos reservados";
+        }
+
+        const guardado = localStorage.getItem(STORAGE_KEY);
+        const valido = buscarAutorizacion(guardado);
+
+        if(valido){
+            desbloquearApp(valido);
+        }else{
+            localStorage.removeItem(STORAGE_KEY);
+            mostrarFormularioAcceso(
+                "Aplicación privada. Ingresá el código de autorización para continuar."
+            );
+        }
+    }catch(err){
+        console.error(err);
+        mostrarFormularioAcceso(
+            "No se pudo verificar la lista de autorizados. Intentá nuevamente."
+        );
+    }
+}
+
+document.getElementById("formAcceso").addEventListener("submit", function(e){
+    e.preventDefault();
+    const codigo = document.getElementById("inputCodigo").value;
+    const valido = buscarAutorizacion(codigo);
+
+    if(valido){
+        localStorage.setItem(STORAGE_KEY, normalizarCodigo(valido.codigo));
+        document.getElementById("errorAcceso").textContent = "";
+        document.getElementById("inputCodigo").value = "";
+        desbloquearApp(valido);
+    }else{
+        document.getElementById("errorAcceso").textContent =
+            "❌ Código inválido o revocado. Pedí autorización al propietario.";
+    }
+});
+
+document.getElementById("btnCerrarAcceso").addEventListener("click", function(){
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById("errorAcceso").textContent = "";
+    mostrarFormularioAcceso("Sesión cerrada. Ingresá un código autorizado.");
+});
 
 async function cargarDatos(){
 
@@ -518,7 +761,7 @@ function generarGrafico(frecuencia){
     );
 }
 
-cargarDatos();
+iniciarControlAcceso();
 
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
