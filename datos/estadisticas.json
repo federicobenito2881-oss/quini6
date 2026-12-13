@@ -1,6 +1,42 @@
 {
-    "fecha_procesamiento": "12/12/2026 21:26",
+    "fecha_procesamiento": "12/12/2026 21:28",
     "cantidad_sorteos": 20,
+    "ultimo_sorteo": {
+        "sorteo": 3433,
+        "fecha": "9-12-2026",
+        "tradicional": [
+            5,
+            16,
+            31,
+            35,
+            38,
+            45
+        ],
+        "segunda": [
+            2,
+            13,
+            21,
+            23,
+            34,
+            45
+        ],
+        "revancha": [
+            7,
+            15,
+            21,
+            26,
+            33,
+            42
+        ],
+        "siempre_sale": [
+            0,
+            5,
+            8,
+            19,
+            24,
+            45
+        ]
+    },
     "top_frecuentes": [
         {
             "numero": 45,
