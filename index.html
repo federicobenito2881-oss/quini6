@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
 <title>Quini 6 IA - Estadísticas Automáticas</title>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -517,6 +519,14 @@ function generarGrafico(frecuencia){
 }
 
 cargarDatos();
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch((err) => {
+            console.error("Error SW:", err);
+        });
+    });
+}
 
 </script>
 
