@@ -1,6 +1,7 @@
 import json
 import re
 from datetime import datetime
+from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 import requests
@@ -13,6 +14,7 @@ HEADERS = {
     )
 }
 
+URL_PORTADA = "https://www.quini-6-resultados.com.ar/"
 URL_HISTORICO = (
     "https://www.quini-6-resultados.com.ar/"
     "quini6/sorteos-anteriores.aspx"
@@ -25,61 +27,93 @@ def numeros_a_lista(texto):
     return [int(x.strip()) for x in texto.split("-") if x.strip()]
 
 
-print("Descargando historial...")
+def extraer_enlaces_sorteo(html, base_url):
+    encontrados = re.findall(
+        r'href=["\']([^"\']*sorteo-\d+-del-dia-[0-9\-]+\.htm[^"\']*)["\']',
+        html,
+        re.IGNORECASE,
+    )
+    enlaces_limpios = []
+    for href in encontrados:
+        url_completa = urljoin(base_url, href.strip())
+        url_sin_hash = url_completa.split("#")[0]
+        if url_sin_hash not in enlaces_limpios:
+            enlaces_limpios.append(url_sin_hash)
+    return enlaces_limpios
 
-html = requests.get(URL_HISTORICO, headers=HEADERS, timeout=30).text
 
-enlaces = re.findall(
-    r"https?://www\.quini-6-resultados\.com\.ar/quini6/sorteo-\d+-del-dia-[0-9\-]+\.htm",
-    html,
-    re.IGNORECASE,
-)
+def parsear_sorteo_desde_html(pagina):
+    info = re.search(
+        r"Sorteo\s*Nro\.?\s*(\d+).*?(\d{1,2}-\d{1,2}-\d{4})",
+        pagina,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not info:
+        return None
+
+    numeros = re.findall(
+        r'<p[^>]*class=["\'][^"\']*numeros[^"\']*["\'][^>]*>\s*([^<]+)\s*</p>',
+        pagina,
+        re.IGNORECASE,
+    )
+    if len(numeros) < 4:
+        return None
+
+    return {
+        "sorteo": int(info.group(1)),
+        "fecha": info.group(2),
+        "tradicional": numeros_a_lista(numeros[0]),
+        "segunda": numeros_a_lista(numeros[1]),
+        "revancha": numeros_a_lista(numeros[2]),
+        "siempre_sale": numeros_a_lista(numeros[3]),
+    }
+
+
+print("Descargando portada e historial...")
+
+enlaces = []
+
+try:
+    html_portada = requests.get(URL_PORTADA, headers=HEADERS, timeout=30).text
+    enlaces.extend(extraer_enlaces_sorteo(html_portada, URL_PORTADA))
+except Exception as e:
+    print(f"AVISO portada: {e}")
+
+try:
+    html_historico = requests.get(URL_HISTORICO, headers=HEADERS, timeout=30).text
+    enlaces.extend(extraer_enlaces_sorteo(html_historico, URL_HISTORICO))
+except Exception as e:
+    print(f"AVISO historial: {e}")
 
 enlaces = list(dict.fromkeys(enlaces))
-
 print(f"Sorteos encontrados: {len(enlaces)}")
 
-historico = []
+historico_por_sorteo = {}
+
+# Si la portada misma ya contiene el ultimo sorteo directamente en el HTML
+try:
+    sorteo_portada = parsear_sorteo_desde_html(html_portada)
+    if sorteo_portada:
+        historico_por_sorteo[sorteo_portada["sorteo"]] = sorteo_portada
+        print(f"OK Portada Sorteo {sorteo_portada['sorteo']}")
+except Exception:
+    pass
 
 for enlace in enlaces:
     try:
         pagina = requests.get(enlace, headers=HEADERS, timeout=30).text
-
-        info = re.search(
-            r"Sorteo\s*Nro\.?\s*(\d+).*?(\d{1,2}-\d{1,2}-\d{4})",
-            pagina,
-            re.IGNORECASE | re.DOTALL,
-        )
-
-        if not info:
+        registro = parsear_sorteo_desde_html(pagina)
+        if not registro:
             continue
 
-        numeros = re.findall(
-            r'<p[^>]*class=["\'][^"\']*numeros[^"\']*["\'][^>]*>\s*([^<]+)\s*</p>',
-            pagina,
-            re.IGNORECASE,
-        )
-
-        if len(numeros) < 4:
-            continue
-
-        registro = {
-            "sorteo": int(info.group(1)),
-            "fecha": info.group(2),
-            "tradicional": numeros_a_lista(numeros[0]),
-            "segunda": numeros_a_lista(numeros[1]),
-            "revancha": numeros_a_lista(numeros[2]),
-            "siempre_sale": numeros_a_lista(numeros[3]),
-        }
-
-        historico.append(registro)
+        historico_por_sorteo[registro["sorteo"]] = registro
         print(f"OK Sorteo {registro['sorteo']}")
 
     except Exception as e:
         print(f"ERROR {enlace}")
         print(e)
 
-# Ordenar del sorteo mas reciente al mas antiguo
+historico = list(historico_por_sorteo.values())
 historico.sort(key=lambda item: item["sorteo"], reverse=True)
 
 ahora_arg = datetime.now(ZONA_ARGENTINA).strftime("%d/%m/%Y %H:%M")
