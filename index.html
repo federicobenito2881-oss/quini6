@@ -77,6 +77,49 @@ header h1{
     font-weight:bold;
 }
 
+.controles-jugadas{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    margin-top:12px;
+    margin-bottom:12px;
+}
+
+.controles-jugadas select,
+.controles-jugadas button{
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:14px;
+    font-weight:600;
+}
+
+.controles-jugadas select{
+    border:1px solid #cbd5e1;
+    background:#ffffff;
+    color:#1e293b;
+}
+
+.controles-jugadas button{
+    border:none;
+    background:#2563eb;
+    color:#ffffff;
+    cursor:pointer;
+}
+
+.controles-jugadas button:hover{
+    background:#1d4ed8;
+}
+
+.jugada-extra{
+    background:#f8fafc;
+    border-left:5px solid #0f766e;
+    padding:10px 12px;
+    border-radius:10px;
+    margin-top:8px;
+    font-weight:600;
+}
+
 .sorteo-box{
     line-height:1.8;
 }
@@ -157,6 +200,28 @@ Cargando...
 
 <div id="jugadas"></div>
 
+<div class="controles-jugadas">
+    <label for="estiloJugada">Estilo:</label>
+    <select id="estiloJugada">
+        <option value="combinada">Combinada (calientes + fríos + azar)</option>
+        <option value="calientes">Más frecuentes</option>
+        <option value="frios">Menos frecuentes</option>
+        <option value="azar">Azar total (00 a 45)</option>
+    </select>
+
+    <label for="cantidadJugadas">Cantidad:</label>
+    <select id="cantidadJugadas">
+        <option value="1">1 jugada</option>
+        <option value="3" selected>3 jugadas</option>
+        <option value="5">5 jugadas</option>
+        <option value="10">10 jugadas</option>
+    </select>
+
+    <button type="button" id="btnGenerarJugadas">🎲 Generar jugadas</button>
+</div>
+
+<div id="jugadasExtra"></div>
+
 </div>
 
 <div class="card">
@@ -178,6 +243,7 @@ Quini 6 IA · Actualización automática mediante GitHub Actions
 <script>
 
 let chart;
+let datosJugadasCache = null;
 
 async function cargarDatos(){
 
@@ -200,6 +266,8 @@ async function cargarDatos(){
                 "datos/jugadas.json?t=" +
                 new Date().getTime()
             ).then(r=>r.json());
+
+        datosJugadasCache = jugadas;
 
         document.getElementById(
             "actualizacion"
@@ -314,6 +382,68 @@ ${j.tendencia.numeros.join(" - ")}
 `;
 
 }
+
+function mezclarArray(arr){
+    const copia = [...arr];
+    for(let i = copia.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+}
+
+function tomarDePool(pool, elegidos, cantidad){
+    for(const num of mezclarArray(pool)){
+        if(elegidos.size >= cantidad) break;
+        if(typeof num === "number" && num >= 0 && num <= 45){
+            elegidos.add(num);
+        }
+    }
+}
+
+function generarCombinacion(estilo){
+    const elegidos = new Set();
+    const calientes = datosJugadasCache?.top_calientes || [];
+    const frios = datosJugadasCache?.top_frios || [];
+    const todos = Array.from({length: 46}, (_, idx) => idx);
+
+    if(estilo === "calientes"){
+        tomarDePool(calientes, elegidos, 6);
+    }else if(estilo === "frios"){
+        tomarDePool(frios, elegidos, 6);
+    }else if(estilo === "combinada"){
+        tomarDePool(calientes, elegidos, 2);
+        tomarDePool(frios, elegidos, 4);
+    }
+
+    tomarDePool(todos, elegidos, 6);
+
+    return Array.from(elegidos).sort((a, b) => a - b);
+}
+
+function renderizarJugadasExtra(){
+    const cantidad = parseInt(
+        document.getElementById("cantidadJugadas").value,
+        10
+    ) || 1;
+    const estilo = document.getElementById("estiloJugada").value;
+    const contenedor = document.getElementById("jugadasExtra");
+
+    let html = "";
+    for(let i = 1; i <= cantidad; i++){
+        const nums = generarCombinacion(estilo);
+        html += `
+        <div class="jugada-extra">
+            Jugada #${i}: ${nums.join(" - ")}
+        </div>
+        `;
+    }
+
+    contenedor.innerHTML = html;
+}
+
+document.getElementById("btnGenerarJugadas")
+    .addEventListener("click", renderizarJugadasExtra);
 
 function mostrarUltimoSorteo(s){
 
