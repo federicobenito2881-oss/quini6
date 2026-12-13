@@ -1,0 +1,13 @@
+{
+  "propietario": "Federico Benito",
+  "codigos_activos": [
+    {
+      "codigo": "FEDE2026",
+      "usuario": "Federico (Administrador)"
+    },
+    {
+      "codigo": "INVITADO01",
+      "usuario": "Autorizado 1"
+    }
+  ]
+}
