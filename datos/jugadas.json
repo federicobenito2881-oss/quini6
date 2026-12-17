@@ -1,40 +1,40 @@
 {
-    "fecha_generacion": "16/12/2026 13:36",
-    "cantidad_sorteos": 21,
+    "fecha_generacion": "17/12/2026 09:13",
+    "cantidad_sorteos": 22,
     "ultimo_sorteo": {
-        "sorteo": 3434,
-        "fecha": "13-12-2026",
+        "sorteo": 3435,
+        "fecha": "16-12-2026",
         "tradicional": [
+            1,
             8,
-            21,
-            23,
-            30,
-            31,
-            34
-        ],
-        "segunda": [
-            0,
-            4,
-            15,
-            20,
-            30,
-            43
-        ],
-        "revancha": [
-            3,
-            4,
-            19,
-            31,
-            35,
+            13,
+            25,
+            28,
             44
         ],
-        "siempre_sale": [
+        "segunda": [
+            2,
+            7,
+            19,
+            26,
+            31,
+            45
+        ],
+        "revancha": [
+            7,
             10,
-            11,
-            17,
+            12,
             25,
-            39,
-            41
+            38,
+            40
+        ],
+        "siempre_sale": [
+            0,
+            2,
+            3,
+            15,
+            19,
+            44
         ]
     },
     "conservadora": {
@@ -42,10 +42,10 @@
         "numeros": [
             45,
             21,
-            37,
-            43,
             7,
-            8
+            25,
+            37,
+            43
         ]
     },
     "equilibrada": {
@@ -53,21 +53,21 @@
         "numeros": [
             45,
             21,
-            37,
-            16,
-            18,
-            23
+            7,
+            34,
+            15,
+            16
         ]
     },
     "arriesgada": {
         "descripcion": "Basada en numeros menos frecuentes",
         "numeros": [
+            34,
+            15,
             16,
             18,
             23,
-            29,
-            31,
-            11
+            29
         ]
     },
     "tendencia": {
@@ -75,32 +75,32 @@
         "numeros": [
             45,
             21,
-            37,
-            43,
             7,
-            8
+            25,
+            37,
+            43
         ]
     },
     "top_calientes": [
         45,
         21,
+        7,
+        25,
         37,
         43,
-        7,
         8,
-        14,
-        25,
         38,
-        39
+        2,
+        10
     ],
     "top_frios": [
+        34,
+        15,
         16,
         18,
         23,
         29,
-        31,
         11,
-        15,
         30,
         35,
         12
