@@ -1,106 +1,106 @@
 {
-    "fecha_generacion": "27/12/2026 09:30",
-    "cantidad_sorteos": 24,
+    "fecha_generacion": "28/12/2026 12:20",
+    "cantidad_sorteos": 25,
     "ultimo_sorteo": {
-        "sorteo": 3437,
-        "fecha": "23-12-2026",
+        "sorteo": 3438,
+        "fecha": "27-12-2026",
         "tradicional": [
             2,
-            6,
-            14,
-            23,
-            36,
-            40
+            20,
+            24,
+            28,
+            32,
+            39
         ],
         "segunda": [
-            7,
+            1,
             9,
-            18,
-            25,
-            29,
-            44
+            17,
+            31,
+            32,
+            37
         ],
         "revancha": [
-            2,
-            4,
-            9,
-            10,
-            20,
-            38
+            11,
+            14,
+            15,
+            16,
+            34,
+            45
         ],
         "siempre_sale": [
-            0,
-            2,
+            3,
             9,
-            15,
-            37,
-            40
+            18,
+            26,
+            36,
+            44
         ]
     },
     "conservadora": {
         "descripcion": "Basada en los numeros mas frecuentes",
         "numeros": [
             45,
-            21,
-            43,
+            9,
             2,
-            7,
-            9
+            21,
+            37,
+            43
         ]
     },
     "equilibrada": {
         "descripcion": "3 numeros calientes y 3 frios",
         "numeros": [
             45,
-            21,
-            43,
+            9,
+            2,
             15,
-            22,
-            23
+            13,
+            16
         ]
     },
     "arriesgada": {
         "descripcion": "Basada en numeros menos frecuentes",
         "numeros": [
             15,
+            13,
+            16,
             22,
             23,
-            29,
-            32,
-            35
+            29
         ]
     },
     "tendencia": {
         "descripcion": "Mejor combinacion estadistica actual",
         "numeros": [
             45,
-            21,
-            43,
+            9,
             2,
-            7,
-            9
+            21,
+            37,
+            43
         ]
     },
     "top_calientes": [
         45,
-        21,
-        43,
-        2,
-        7,
         9,
-        25,
+        2,
+        21,
         37,
-        8,
-        14
+        43,
+        7,
+        14,
+        25,
+        8
     ],
     "top_frios": [
         15,
+        13,
+        16,
         22,
         23,
         29,
-        32,
         35,
-        16,
         11,
         12,
         30
